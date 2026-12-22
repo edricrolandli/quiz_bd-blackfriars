@@ -680,7 +680,8 @@ async function runFlow() {
     } else if (it.kind === 'ending') {
       updateProgress();
       for (const ln of C.ending) { if (ln.ifBonus && !S.done.bonus) continue; await playLines([ln], ln.bg); }
-      endGame('Kebenaran selamat', `Sabtu, 31 Oktober 1891. Terima kasih sudah bermain, ${playerName || 'Operator'}.`);
+      if (C.end) endGame(C.end.title, C.end.text);
+      else endGame('Kebenaran selamat', `Sabtu, 31 Oktober 1891. Terima kasih sudah bermain, ${playerName || 'Operator'}.`);
     }
     S.flow = i + 1;
     api.setFlow(i + 1).catch((e) => { if (e instanceof SessionError) apiError(e); });
@@ -726,11 +727,17 @@ async function boot() {
   $('login-crest').innerHTML = PORTRAIT.mesin;
   preloadEngine();
   if (USE_LOCAL && isLocalHost) $('login-err').textContent = 'Mode lokal (tes). Kode akses boleh kosong.';
-  $('btn-login').addEventListener('click', async () => {
+  const serverApi = api;
+  const enter = async (demo) => {
     $('login-err').textContent = '';
-    $('btn-login').disabled = true;
+    $('btn-login').disabled = $('btn-demo').disabled = true;
     try {
-      const nim = $('in-nim').value.trim();
+      if (demo) {   // tanpa server: soal contoh dari demo.js, selalu mulai dari awal
+        const { DEMO } = await import('./demo.js');
+        localStorage.removeItem('bf-demo');
+        api = new LocalApi({ content: DEMO, key: 'bf-demo', santai: true });
+      } else api = serverApi;
+      const nim = demo ? 'demo' : $('in-nim').value.trim();
       let res = await api.login(nim, $('in-code').value.trim());
       if (res.mode === 'santai' && !api.isLocal) {
         // setelah semua lab selesai: main di browser saja, tidak dinilai
@@ -759,9 +766,12 @@ async function boot() {
       show('login');
       $('login-err').textContent = e.message;
     } finally {
-      $('btn-login').disabled = false;
+      $('btn-login').disabled = $('btn-demo').disabled = false;
     }
-  });
+  };
+  $('btn-login').addEventListener('click', () => enter(false));
+  $('btn-demo').addEventListener('click', () => enter(true));
+  if (params.has('demo')) enter(true);
   let started = false;
   $('btn-start').addEventListener('click', async () => {
     if (started) return;

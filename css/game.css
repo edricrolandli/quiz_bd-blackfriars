@@ -117,6 +117,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .login-card input { --cut: var(--cut-tag); --fill: var(--page); display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: 15px var(--code); color: var(--ink); }
 .login-card input::placeholder { color: var(--soft); opacity: .8; }
 .login-card .primary { width: 100%; padding: 9px; margin-top: 4px; }
+#btn-demo { width: 100%; padding: 9px; margin-top: 8px; }
 .crest { width: 64px; height: 64px; }
 .err { color: var(--on-bad); font-weight: 700; min-height: 18px; font-size: 14px; margin: 0 0 8px; }
 .fine { font-size: 14px; color: var(--soft); line-height: 1.45; }
